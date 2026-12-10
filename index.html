@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DroidForge Apps & Tools Release | Roderick Almaras</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #050a18;
+      --bg-mid: #09132b;
+      --card: rgba(13, 25, 54, 0.84);
+      --card-solid: #0d1936;
+      --neon: #00d4ff;
+      --neon-blue: #0ea5e9;
+      --emerald: #10b981;
+      --gold: #facc15;
+      --danger: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(0, 212, 255, 0.28);
+      --glow: 0 0 22px rgba(0, 212, 255, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #0e224d 0%, var(--bg-mid) 40%, var(--bg-deep) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.55;
+    }
+
+    #particles-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 14px 56px;
+    }
+
+    @keyframes tapBounce {
+      0% { transform: scale(1); }
+      30% { transform: scale(0.93); }
+      65% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    .bouncing {
+      animation: tapBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .tap-card, button, a.btn-neon, a.social-btn, .nav-pill {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+      cursor: pointer;
+    }
+
+    .tap-card:active, button:active, a.btn-neon:active, a.social-btn:active, .nav-pill:active {
+      transform: scale(0.95);
+    }
+
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--neon);
+      outline-offset: 3px;
+      box-shadow: 0 0 18px rgba(0, 212, 255, 0.65);
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 10px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 20px;
+      background: rgba(8, 17, 38, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: var(--glow);
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #00d4ff, #10b981);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: #04101f;
+      box-shadow: 0 0 16px rgba(0, 212, 255, 0.5);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 11px;
+      color: var(--neon);
+      font-weight: 600;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .nav-links { display: none; gap: 6px; }
+
+    @media (min-width: 760px) {
+      .nav-links { display: flex; }
+      .brand-text h1 { font-size: 17px; }
+    }
+
+    .nav-pill {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .nav-pill:hover {
+      color: var(--text);
+      border-color: var(--border);
+      background: rgba(0, 212, 255, 0.1);
+    }
+
+    .music-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(14, 165, 233, 0.15);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .music-btn.playing {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.2);
+      color: #a7f3d0;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .eq-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+    .eq-bars i { display: block; width: 2.5px; height: 4px; background: currentColor; border-radius: 2px; }
+    .music-btn.playing .eq-bars i:nth-child(1) { animation: eq 0.6s infinite alternate; }
+    .music-btn.playing .eq-bars i:nth-child(2) { animation: eq 0.45s 0.15s infinite alternate; }
+    .music-btn.playing .eq-bars i:nth-child(3) { animation: eq 0.7s 0.05s infinite alternate; }
+
+    @keyframes eq { from { height: 3px; } to { height: 12px; } }
+
+    /* Running Text Ticker */
+    .ticker-wrap {
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(10, 20, 46, 0.85);
+      padding: 9px 0;
+      margin-bottom: 16px;
+      box-shadow: inset 0 0 18px rgba(0, 212, 255, 0.08);
+    }
+
+    .ticker-track { display: flex; width: max-content; animation: marquee 28s linear infinite; }
+    .ticker-wrap:hover .ticker-track { animation-play-state: paused; }
+    .ticker-item { white-space: nowrap; font-size: 12.5px; font-weight: 600; color: #bae6fd; padding-right: 48px; }
+    .ticker-item strong { color: var(--neon); }
+
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    /* Hero + Carousel */
+    .hero-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 24px; }
+    @media (min-width: 860px) { .hero-grid { grid-template-columns: 1.05fr 1.2fr; align-items: stretch; } }
+
+    .glass-card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--glow);
+    }
+
+    .dev-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--neon);
+      background: rgba(0, 212, 255, 0.12);
+      border: 1px solid rgba(0, 212, 255, 0.35);
+      margin-bottom: 12px;
+    }
+
+    .hero-title { font-size: clamp(22px, 4vw, 32px); font-weight: 900; line-height: 1.2; margin-bottom: 8px; }
+    .hero-title span {
+      background: linear-gradient(90deg, #00d4ff, #34d399);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-desc { color: var(--muted); font-size: 13.5px; margin-bottom: 14px; }
+    .support-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+    .support-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 32, 70, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #e0f2fe;
+    }
+
+    .hero-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+
+    .btn-neon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #00d4ff, #0ea5e9);
+      color: #041226;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 6px 20px rgba(0, 212, 255, 0.35);
+    }
+
+    .btn-neon:hover { transform: translateY(-2px); box-shadow: 0 8px 26px rgba(0, 212, 255, 0.55); }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(15, 29, 58, 0.8);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .social-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(11, 22, 48, 0.85);
+    }
+    .social-btn.yt { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.14); }
+    .social-btn.fb { border-color: rgba(59, 130, 246, 0.5); background: rgba(59, 130, 246, 0.16); }
+    .social-btn.ms { border-color: rgba(0, 212, 255, 0.5); background: rgba(0, 212, 255, 0.14); }
+
+    /* Carousel */
+    .carousel-card {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--card-solid);
+      box-shadow: var(--glow);
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .carousel-track {
+      display: flex;
+      height: 100%;
+      flex: 1;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .carousel-slide {
+      min-width: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      min-height: 280px;
+      padding: 20px;
+    }
+
+    .carousel-slide img.slide-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.48;
+    }
+
+    .carousel-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(5, 10, 24, 0.18) 0%, rgba(5, 10, 24, 0.92) 85%);
+    }
+
+    .slide-content { position: relative; z-index: 2; }
+    .slide-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.25);
+      border: 1px solid rgba(16, 185, 129, 0.6);
+      color: #6ee7b7;
+      margin-bottom: 8px;
+    }
+    .slide-content h3 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .slide-content p { font-size: 12.5px; color: #cbd5e1; margin-bottom: 12px; }
+
+    .carousel-dots { position: absolute; bottom: 12px; right: 16px; z-index: 5; display: flex; gap: 6px; }
+    .carousel-dot {
+      width: 8px; height: 8px; border-radius: 999px; border: none;
+      background: rgba(148, 163, 184, 0.45); transition: all 0.25s ease;
+    }
+    .carousel-dot.active { width: 22px; background: var(--neon); box-shadow: 0 0 10px var(--neon); }
+
+    .carousel-arrow {
+      position: absolute; top: 42%; z-index: 5; width: 34px; height: 34px;
+      border-radius: 50%; border: 1px solid var(--border);
+      background: rgba(5, 10, 24, 0.72); color: var(--text); font-weight: 800;
+    }
+    .carousel-prev { left: 10px; }
+    .carousel-next { right: 10px; }
+
+    /* Apps Section */
+    .section-head {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 10px; margin: 26px 0 14px;
+    }
+    .section-head h2 { font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+
+    .search-box {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(13, 25, 54, 0.9); border: 1px solid var(--border);
+      border-radius: 14px; padding: 8px 12px; width: 100%; max-width: 320px;
+    }
+    .search-box input {
+      width: 100%; border: none; outline: none; background: transparent;
+      color: var(--text); font-family: inherit; font-size: 13px;
+    }
+
+    .filter-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      white-space: nowrap; padding: 7px 14px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(13, 25, 54, 0.75);
+      color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 700;
+    }
+    .chip.active {
+      background: linear-gradient(135deg, #00d4ff, #0ea5e9);
+      color: #041226; border-color: transparent;
+      box-shadow: 0 0 14px rgba(0, 212, 255, 0.45);
+    }
+
+    .apps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .app-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+      gap: 12px; box-shadow: var(--glow);
+    }
+    .app-card:hover { transform: translateY(-4px); border-color: var(--neon); box-shadow: 0 10px 28px rgba(0, 212, 255, 0.25); }
+
+    .app-top { display: flex; align-items: center; gap: 12px; }
+    .app-icon {
+      width: 58px; height: 58px; border-radius: 16px;
+      border: 1px solid rgba(0, 212, 255, 0.4);
+      background: linear-gradient(135deg, #081838, #0e2e5c);
+      display: grid; place-items: center; overflow: hidden; flex-shrink: 0;
+      font-size: 20px; font-weight: 900; color: var(--neon);
+    }
+    .app-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .app-meta h3 { font-size: 15.5px; font-weight: 800; line-height: 1.25; }
+    .app-ver { font-size: 11px; color: var(--neon); font-weight: 600; }
+    .app-desc { font-size: 12.5px; color: var(--muted); }
+
+    .app-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .app-tag {
+      font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+      background: rgba(14, 165, 233, 0.14); border: 1px solid rgba(14, 165, 233, 0.3); color: #bae6fd;
+    }
+    .app-tag.featured { background: rgba(250, 204, 21, 0.16); border-color: rgba(250, 204, 21, 0.45); color: var(--gold); }
+
+    .btn-dl {
+      width: 100%; padding: 11px 14px; border-radius: 13px; border: none;
+      background: linear-gradient(135deg, #0ea5e9, #10b981); color: #031521;
+      font-family: inherit; font-size: 13px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 5px 18px rgba(14, 165, 233, 0.3);
+    }
+
+    .portfolio-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 12px; }
+    @media (min-width: 720px) { .portfolio-grid { grid-template-columns: repeat(3, 1fr); } }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; }
+    .stat-card h4 { font-size: 14px; color: var(--neon); margin-bottom: 4px; }
+    .stat-card p { font-size: 12.5px; color: var(--muted); }
+
+    .ad-slot {
+      margin: 22px 0 8px; padding: 14px; border-radius: 16px;
+      border: 1px dashed rgba(0, 212, 255, 0.35); background: rgba(9, 19, 43, 0.72);
+      text-align: center; font-size: 12px; color: var(--muted);
+    }
+
+    footer {
+      margin-top: 32px; text-align: center; font-size: 12px; color: var(--muted);
+      padding-top: 18px; border-top: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 999; background: rgba(3, 7, 18, 0.84);
+      backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%; max-width: 430px; background: #0b1633;
+      border: 1.5px solid var(--neon); border-radius: 24px; padding: 22px;
+      box-shadow: 0 0 40px rgba(0, 212, 255, 0.32); text-align: center;
+      animation: tapBounce 0.35s ease;
+    }
+    .modal-box h3 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+    .modal-box p { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+
+    .timer-ring {
+      width: 86px; height: 86px; margin: 8px auto 14px; border-radius: 50%;
+      border: 4px solid rgba(0, 212, 255, 0.25); border-top-color: var(--neon);
+      display: grid; place-items: center; font-size: 22px; font-weight: 900;
+      color: var(--neon); box-shadow: 0 0 20px rgba(0, 212, 255, 0.25);
+    }
+
+    .progress-wrap {
+      width: 100%; height: 8px; background: rgba(148, 163, 184, 0.2);
+      border-radius: 999px; overflow: hidden; margin-bottom: 14px;
+    }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00d4ff, #10b981); transition: width 0.4s ease; }
+
+    .modal-actions { display: flex; flex-direction: column; gap: 9px; }
+    .btn-sponsor {
+      padding: 11px 16px; border-radius: 13px; border: 1px solid rgba(250, 204, 21, 0.6);
+      background: rgba(250, 204, 21, 0.14); color: #fde68a;
+      font-family: inherit; font-size: 13px; font-weight: 700; text-decoration: none;
+    }
+    .btn-final-dl {
+      padding: 12px 16px; border-radius: 13px; border: none;
+      background: linear-gradient(135deg, #10b981, #00d4ff); color: #041226;
+      font-family: inherit; font-size: 13.5px; font-weight: 800;
+      opacity: 0.45; pointer-events: none;
+    }
+    .btn-final-dl.ready { opacity: 1; pointer-events: auto; box-shadow: 0 0 22px rgba(16, 185, 129, 0.45); }
+    .btn-close-modal {
+      padding: 9px; border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.3);
+      background: transparent; color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 600;
+    }
+
+    .adsbox { width: 1px; height: 1px; position: absolute; left: -9999px; top: -9999px; }
+  </style>
+</head>
+<body>
+  <canvas id="particles-canvas"></canvas>
+  <div id="ad-bait" class="adsbox ad-banner pub_300x250">&nbsp;</div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">DF</div>
+        <div class="brand-text">
+          <h1>DroidForge Releases</h1>
+          <span>by Roderick Almaras</span>
+        </div>
+      </div>
+
+      <nav class="nav-links">
+        <a class="nav-pill" href="#apps">Apps & Tools</a>
+        <a class="nav-pill" href="#portfolio">Portfolio</a>
+        <a class="nav-pill" href="#community">Community</a>
+      </nav>
+
+      <div class="top-actions">
+        <button id="btnMusic" class="music-btn" type="button" aria-label="Toggle Background Music">
+          <span class="eq-bars"><i></i><i></i><i></i></span>
+          <span id="musicLabel">Music Off</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Running Text -->
+    <div class="ticker-wrap" aria-label="Announcements">
+      <div class="ticker-track">
+        <div class="ticker-item">
+          🚀 <strong>DroidForge Apps & Tools Release</strong> — Developer: <strong>Roderick Almaras</strong> • ⚡ Official Apps: <strong>Ptv (Pinoy TV)</strong>, <strong>Pinomax TV</strong>, <strong>R-Studio IDE</strong>, <strong>Almaras Admin</strong> & more! • 📺 Supports Android Phone, Tablet, Android TV, Fire Stick TV & D-Pad Remote! • 🛡️ Please turn off AdBlock / Private DNS for 30s download verification!
+        </div>
+        <div class="ticker-item">
+          🚀 <strong>DroidForge Apps & Tools Release</strong> — Developer: <strong>Roderick Almaras</strong> • ⚡ Official Apps: <strong>Ptv (Pinoy TV)</strong>, <strong>Pinomax TV</strong>, <strong>R-Studio IDE</strong>, <strong>Almaras Admin</strong> & more! • 📺 Supports Android Phone, Tablet, Android TV, Fire Stick TV & D-Pad Remote! • 🛡️ Please turn off AdBlock / Private DNS for 30s download verification!
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero Portfolio + Auto-Rotating Carousel -->
+    <section class="hero-grid">
+      <div class="glass-card tap-card">
+        <div class="dev-badge">👨‍💻 Official Developer Portfolio</div>
+        <h2 class="hero-title"><span>Roderick Almaras</span><br/>DroidForge Apps & Tools</h2>
+        <p class="hero-desc">
+          Building fast, cosmic-themed Android streaming apps, mobile IDEs, and business management tools — crafted cleanly for every screen.
+        </p>
+
+        <div class="support-pills">
+          <span class="support-pill">📱 Android Phone</span>
+          <span class="support-pill">📺 Android TV</span>
+          <span class="support-pill">🔥 Fire Stick TV</span>
+          <span class="support-pill">🎮 D-Pad Ready</span>
+          <span class="support-pill">💻 Tablet</span>
+        </div>
+
+        <div class="hero-btns">
+          <a class="btn-neon" href="#apps">⬇ Browse All Apps</a>
+          <a class="btn-outline" href="#portfolio">💼 Developer Info</a>
+        </div>
+
+        <div id="community" class="social-row">
+          <a class="social-btn yt" href="https://youtube.com/@syntax1.0?si=Yj46hOYNTQ6ywYNW" target="_blank" rel="noopener">▶ YouTube</a>
+          <a class="social-btn fb" href="https://www.facebook.com/share/1CUwWCjc9T/" target="_blank" rel="noopener">📘 Facebook</a>
+          <a class="social-btn ms" href="https://m.me/ch/tSIo5Sb-_j9dtFQW/?send_source=cm%3Acopy_invite_link" target="_blank" rel="noopener">💬 Messenger Channel</a>
+        </div>
+      </div>
+
+      <div class="carousel-card" id="carousel">
+        <div class="carousel-track" id="carouselTrack"></div>
+        <button class="carousel-arrow carousel-prev" type="button" id="prevSlide" aria-label="Previous Slide">‹</button>
+        <button class="carousel-arrow carousel-next" type="button" id="nextSlide" aria-label="Next Slide">›</button>
+        <div class="carousel-dots" id="carouselDots"></div>
+      </div>
+    </section>
+
+    <!-- Apps & Tools Release -->
+    <section id="apps">
+      <div class="section-head">
+        <h2>📦 Apps & Tools Release</h2>
+        <div class="search-box">
+          <span>🔍</span>
+          <input id="searchInput" type="text" placeholder="Search Pinoy TV, Pinomax, Tools..." />
+        </div>
+      </div>
+
+      <div class="filter-row" id="filterRow">
+        <button class="chip active" data-cat="All">All</button>
+        <button class="chip" data-cat="Streaming">Streaming</button>
+        <button class="chip" data-cat="Developer Tools">Developer Tools</button>
+        <button class="chip" data-cat="Utility">Business & Utility</button>
+      </div>
+
+      <div class="apps-grid" id="appsGrid"></div>
+    </section>
+
+    <div class="ad-slot">
+      ⚡ Supported by DroidForge Sponsors • <a href="https://tonicgoverness.com/deiv3mt6?key=ccff5eb53cad716681e65300cc3643a1" target="_blank" rel="noopener" style="color:var(--neon);font-weight:700;text-decoration:none;">Visit Official Sponsor Link ↗</a>
+    </div>
+
+    <section id="portfolio">
+      <div class="section-head">
+        <h2>💼 About Developer — Roderick Almaras</h2>
+      </div>
+      <div class="portfolio-grid">
+        <div class="stat-card tap-card">
+          <h4>📺 Streaming & TV Ecosystems</h4>
+          <p>Creator of Ptv (Pinoy TV) & Pinomax TV — built for phones, Android TV, Amazon Fire Stick TV, and D-Pad remotes.</p>
+        </div>
+        <div class="stat-card tap-card">
+          <h4>🛠️ DroidForge Mobile IDE & Tools</h4>
+          <p>Developer of R-Studio Android Cloud IDE, Almaras Admin, Terminal/Python helpers, and fast APK deployment workflows.</p>
+        </div>
+        <div class="stat-card tap-card">
+          <h4>🔒 Verified Direct Releases</h4>
+          <p>Official builds hosted safely with 30s sponsor verification to keep every app 100% free for users.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>© <span id="yr"></span> <strong>DroidForge Apps & Tools Release</strong> • Developed by <strong>Roderick Almaras</strong></p>
+      <p style="margin-top:4px;font-size:11px;">Supports Android Phone, Tablet, Android TV, Fire Stick TV & D-Pad Navigation</p>
+    </footer>
+  </div>
+
+  <!-- 30s Adsterra Gate Modal -->
+  <div class="modal-backdrop" id="dlModal">
+    <div class="modal-box">
+      <h3 id="dlModalTitle">Preparing Download</h3>
+      <p id="dlModalSub">Please wait 30 seconds while we unlock your download link.</p>
+      <div class="timer-ring" id="timerRing">30s</div>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="modal-actions">
+        <a class="btn-sponsor" id="btnSponsor" href="#" target="_blank" rel="noopener">⚡ Open Sponsored Ad (Support Dev)</a>
+        <button class="btn-final-dl" id="btnFinalDl" type="button">⬇ Proceed to Download</button>
+        <button class="btn-close-modal" id="btnCloseDl" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Anti-AdBlock / Private DNS Modal -->
+  <div class="modal-backdrop" id="adblockModal">
+    <div class="modal-box" style="border-color: var(--danger);">
+      <h3>🛡️ AdBlock / Private DNS Detected</h3>
+      <p>
+        Libre ang lahat ng apps sa DroidForge! Paki-OFF muna ang iyong AdBlocker, Brave Shield, o Private DNS (AdGuard) bago mag-download.
+      </p>
+      <div class="modal-actions">
+        <button class="btn-neon" id="btnRecheckAdblock" type="button">🔄 I Turned It Off — Re-Check</button>
+        <button class="btn-close-modal" id="btnCloseAdblock" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIG — KUMPLETO NA ANG ADSTERRA AT PINOMAX LINKS MO DITO
+    // =========================================================================
+    const CONFIG = {
+      ADSTERRA_DIRECT_LINK: "https://tonicgoverness.com/deiv3mt6?key=ccff5eb53cad716681e65300cc3643a1",
+      ADSTERRA_SECONDARY_LINK: "https://tonicgoverness.com/tuwnc1ge?key=aa75acf007ec2ab9265e9dae93be2bdb",
+      COUNTDOWN_SECONDS: 30,
+      ANTI_ADBLOCK_ENABLED: true
+    };
+
+    const CAROUSEL_SLIDES = [
+      {
+        tag: "🔥 FEATURED RELEASE",
+        title: "Ptv (Pinoy TV) • Latest APK",
+        desc: "Pinoy movies, Tagalog series, anime & live TV channels. Full Phone, Android TV & Fire Stick D-Pad support.",
+        image: "",
+        gradient: "linear-gradient(135deg, #06284d 0%, #095256 100%)",
+        appId: "ptv"
+      },
+      {
+        tag: "🎬 OFFICIAL WEBSITE / APP",
+        title: "Pinomax TV App",
+        desc: "Tagalog dubbed movies, live TV channels, offline download & multi-server streaming.",
+        image: "",
+        gradient: "linear-gradient(135deg, #1b1447 0%, #083863 100%)",
+        appId: "pinomax"
+      },
+      {
+        tag: "🛠️ DEVELOPER IDE",
+        title: "R-Studio Version 8",
+        desc: "Build Android SDK 36 APKs & AABs directly on your phone with GitHub Cloud Build & Gemini AI.",
+        image: "",
+        gradient: "linear-gradient(135deg, #072c22 0%, #0c3b5e 100%)",
+        appId: "rstudio"
+      },
+      {
+        tag: "📦 DROIDFORGE SUITE",
+        title: "Almaras Admin, Inventory & Tools",
+        desc: "Complete management, savings tracker (Almaras Ipon), and developer utilities by Roderick Almaras.",
+        image: "",
+        gradient: "linear-gradient(135deg, #101e46 0%, #0a425e 100%)",
+        appId: "almaras-admin"
+      }
+    ];
+
+    const APPS_LIST = [
+      {
+        id: "ptv",
+        name: "Ptv (Pinoy TV)",
+        version: "v2.0.0 • Official APK",
+        category: "Streaming",
+        featured: true,
+        logo: "",
+        badgeText: "PTV",
+        desc: "Watch Pinoy movies, Tagalog dubbed series, anime, and live TV channels with VIP & Rewards.",
+        tags: ["Phone", "Android TV", "Fire Stick", "D-Pad"],
+        apkUrl: "https://github.com/zero5yt/Pinoy-tv/releases/latest"
+      },
+      {
+        id: "pinomax",
+        name: "Pinomax TV",
+        version: "Official Portal & APK",
+        category: "Streaming",
+        featured: true,
+        logo: "",
+        badgeText: "PMX",
+        desc: "Official Pinomax TV site & app — Tagalog dubbed movies, series, offline downloads & TV support.",
+        tags: ["Phone", "Android TV", "Fire Stick"],
+        apkUrl: "https://pinomax-tv.pages.dev/"
+      },
+      {
+        id: "rstudio",
+        name: "R-Studio Version 8",
+        version: "v8.0 • Android IDE",
+        category: "Developer Tools",
+        featured: true,
+        logo: "",
+        badgeText: "R8",
+        desc: "Mobile Android Java/XML code editor with live linter, XML preview, GitHub Cloud Build & AI Chat.",
+        tags: ["Phone", "Tablet", "SDK 36"],
+        apkUrl: "https://github.com/zero5yt"
+      },
+      {
+        id: "almaras-admin",
+        name: "Ptv / Almaras Admin",
+        version: "v1.0 • Management",
+        category: "Developer Tools",
+        featured: false,
+        logo: "",
+        badgeText: "ADM",
+        desc: "Control users, VIP approvals, coins, movies, app updates, and live status from your phone.",
+        tags: ["Admin", "Firebase", "Phone"],
+        apkUrl: "https://github.com/zero5yt"
+      },
+      {
+        id: "almaras-inventory",
+        name: "Almaras Inventory",
+        version: "Latest • Store & POS",
+        category: "Utility",
+        featured: false,
+        logo: "",
+        badgeText: "INV",
+        desc: "Fast store & warehouse inventory tracker for stocks, sales monitoring, and daily reports.",
+        tags: ["Business", "Offline/Cloud"],
+        apkUrl: "https://github.com/zero5yt"
+      },
+      {
+        id: "almaras-ipon",
+        name: "Almaras Ipon",
+        version: "Latest • Savings Tracker",
+        category: "Utility",
+        featured: false,
+        logo: "",
+        badgeText: "₱",
+        desc: "Smart Pinoy ipon challenge & personal savings tracker with neon progress goals.",
+        tags: ["Finance", "Phone"],
+        apkUrl: "https://github.com/zero5yt"
+      },
+      {
+        id: "almaras-tools",
+        name: "Almaras Terminal & Tools",
+        version: "Latest • DroidForge",
+        category: "Developer Tools",
+        featured: false,
+        logo: "",
+        badgeText: ">_",
+        desc: "Developer utility & Python/Android scripting companion tools by DroidForge.",
+        tags: ["Tools", "Dev"],
+        apkUrl: "https://github.com/zero5yt"
+      }
+    ];
+
+    document.getElementById("yr").textContent = new Date().getFullYear();
+
+    // Blue Neon Particles
+    (function initParticles() {
+      const canvas = document.getElementById("particles-canvas");
+      const ctx = canvas.getContext("2d");
+      let w, h, pts;
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        const count = Math.min(55, Math.max(24, Math.floor((w * h) / 24000)));
+        pts = Array.from({ length: count }, () => ({
+          x: Math.random() * w, y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.55, vy: (Math.random() - 0.5) * 0.55,
+          r: Math.random() * 2 + 1
+        }));
+      }
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(0, 212, 255, 0.7)";
+          ctx.fill();
+          for (let j = i + 1; j < pts.length; j++) {
+            const q = pts[j];
+            const dist = Math.hypot(p.x - q.x, p.y - q.y);
+            if (dist < 120) {
+              ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(14, 165, 233, ${(1 - dist / 120) * 0.25})`;
+              ctx.lineWidth = 1; ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener("resize", resize);
+      resize(); draw();
+    })();
+
+    // Ambient Cosmic Music Toggle
+    (function initMusic() {
+      const btn = document.getElementById("btnMusic");
+      const label = document.getElementById("musicLabel");
+      let audioCtx = null, masterGain = null, timer = null, playing = false;
+      const chords = [
+        [220.0, 261.63, 329.63, 440.0],
+        [174.61, 220.0, 261.63, 349.23],
+        [196.0, 246.94, 293.66, 392.0],
+        [164.81, 196.0, 246.94, 329.63]
+      ];
+      let step = 0;
+      function playChord() {
+        if (!playing || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        chords[step % chords.length].forEach(freq => {
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+          osc.type = "sine"; osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.025, now + 0.8);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+          osc.connect(gain); gain.connect(masterGain);
+          osc.start(now); osc.stop(now + 3.5);
+        });
+        step++;
+      }
+      btn.addEventListener("click", () => {
+        triggerBounce(btn);
+        if (!playing) {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new Ctx(); masterGain = audioCtx.createGain();
+            masterGain.gain.value = 0.7; masterGain.connect(audioCtx.destination);
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          playing = true; btn.classList.add("playing"); label.textContent = "Music On";
+          playChord(); timer = setInterval(playChord, 3200);
+        } else {
+          playing = false; clearInterval(timer);
+          btn.classList.remove("playing"); label.textContent = "Music Off";
+        }
+      });
+    })();
+
+    function triggerBounce(el) {
+      if (!el) return;
+      el.classList.remove("bouncing"); void el.offsetWidth; el.classList.add("bouncing");
+    }
+    document.addEventListener("click", (e) => {
+      const target = e.target.closest(".tap-card, .btn-neon, .btn-outline, .btn-dl, .chip, .social-btn");
+      if (target) triggerBounce(target);
+    });
+
+    // Auto-Rotating Carousel
+    (function initCarousel() {
+      const track = document.getElementById("carouselTrack");
+      const dotsEl = document.getElementById("carouselDots");
+      let current = 0;
+      CAROUSEL_SLIDES.forEach((s, idx) => {
+        const slide = document.createElement("div");
+        slide.className = "carousel-slide";
+        slide.style.background = s.gradient;
+        slide.innerHTML = `
+          ${s.image ? `<img class="slide-bg" src="${s.image}" alt="${s.title}" onerror="this.remove()">` : ""}
+          <div class="carousel-overlay"></div>
+          <div class="slide-content">
+            <span class="slide-tag">${s.tag}</span>
+            <h3>${s.title}</h3>
+            <p>${s.desc}</p>
+            <button class="btn-neon" type="button" onclick="openDownloadGateById('${s.appId}')">⬇ Download / Open</button>
+          </div>`;
+        track.appendChild(slide);
+        const dot = document.createElement("button");
+        dot.className = "carousel-dot" + (idx === 0 ? " active" : "");
+        dot.setAttribute("aria-label", `Slide ${idx + 1}`);
+        dot.addEventListener("click", () => go(idx));
+        dotsEl.appendChild(dot);
+      });
+      function go(idx) {
+        current = (idx + CAROUSEL_SLIDES.length) % CAROUSEL_SLIDES.length;
+        track.style.transform = `translateX(-${current * 100}%)`;
+        Array.from(dotsEl.children).forEach((d, i) => d.classList.toggle("active", i === current));
+      }
+      document.getElementById("prevSlide").addEventListener("click", () => go(current - 1));
+      document.getElementById("nextSlide").addEventListener("click", () => go(current + 1));
+      let autoTimer = setInterval(() => go(current + 1), 4200);
+      const box = document.getElementById("carousel");
+      box.addEventListener("mouseenter", () => clearInterval(autoTimer));
+      box.addEventListener("mouseleave", () => { autoTimer = setInterval(() => go(current + 1), 4200); });
+    })();
+
+    // Apps Grid
+    let activeCategory = "All";
+    let searchQuery = "";
+    function renderApps() {
+      const grid = document.getElementById("appsGrid");
+      const q = searchQuery.toLowerCase();
+      const filtered = APPS_LIST.filter(app => {
+        const matchCat = activeCategory === "All" || app.category === activeCategory;
+        const matchQ = !q || app.name.toLowerCase().includes(q) || app.desc.toLowerCase().includes(q) || app.tags.join(" ").toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      grid.innerHTML = "";
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="glass-card" style="grid-column:1/-1;text-align:center;color:var(--muted);">No matching apps found.</div>`;
+        return;
+      }
+      filtered.forEach(app => {
+        const card = document.createElement("article");
+        card.className = "app-card tap-card";
+        card.innerHTML = `
+          <div>
+            <div class="app-top">
+              <div class="app-icon">
+                ${app.logo ? `<img src="${app.logo}" alt="${app.name}" onerror="this.parentElement.textContent='${app.badgeText}'">` : app.badgeText}
+              </div>
+              <div class="app-meta">
+                <h3>${app.name}</h3>
+                <div class="app-ver">${app.version}</div>
+              </div>
+            </div>
+            <p class="app-desc" style="margin-top:10px;">${app.desc}</p>
+            <div class="app-tags" style="margin-top:10px;">
+              ${app.featured ? `<span class="app-tag featured">★ Featured</span>` : ""}
+              ${app.tags.map(t => `<span class="app-tag">${t}</span>`).join("")}
+            </div>
+          </div>
+          <button class="btn-dl" type="button" onclick="openDownloadGateById('${app.id}')">⬇ Download / Open App</button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => { searchQuery = e.target.value.trim(); renderApps(); });
+    document.querySelectorAll("#filterRow .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#filterRow .chip").forEach(c => c.classList.remove("active"));
+        btn.classList.add("active"); activeCategory = btn.dataset.cat; renderApps();
+      });
+    });
+    renderApps();
+
+    // Anti-AdBlock + Private DNS Check + 30s Adsterra Gate
+    function isDomBaitBlocked() {
+      const bait = document.getElementById("ad-bait");
+      if (!bait) return false;
+      const style = window.getComputedStyle(bait);
+      return bait.offsetHeight === 0 || style.display === "none" || style.visibility === "hidden";
+    }
+
+    async function checkAdBlockerOrDns() {
+      if (!CONFIG.ANTI_ADBLOCK_ENABLED) return false;
+      if (isDomBaitBlocked()) return true;
+      try {
+        const controller = new AbortController();
+        const t = setTimeout(() => controller.abort(), 3500);
+        await fetch(CONFIG.ADSTERRA_DIRECT_LINK, { mode: "no-cors", signal: controller.signal });
+        clearTimeout(t);
+        return false;
+      } catch (err) {
+        return err && err.name !== "AbortError";
+      }
+    }
+
+    let countdownTimer = null;
+    let pendingApp = null;
+    const dlModal = document.getElementById("dlModal");
+    const adblockModal = document.getElementById("adblockModal");
+    const timerRing = document.getElementById("timerRing");
+    const progressFill = document.getElementById("progressFill");
+    const btnFinalDl = document.getElementById("btnFinalDl");
+    const btnSponsor = document.getElementById("btnSponsor");
+
+    window.openDownloadGateById = async function(appId) {
+      const app = APPS_LIST.find(a => a.id === appId);
+      if (!app) return;
+      pendingApp = app;
+
+      // Buksan ang Adsterra sponsor ad sa background tab habang may user click
+      try { window.open(CONFIG.ADSTERRA_DIRECT_LINK, "_blank", "noopener"); } catch (e) {}
+
+      const blocked = await checkAdBlockerOrDns();
+      if (blocked) {
+        adblockModal.classList.add("open");
+        return;
+      }
+      startCountdownModal(app);
+    };
+
+    function startCountdownModal(app) {
+      clearInterval(countdownTimer);
+      document.getElementById("dlModalTitle").textContent = "⬇ " + app.name;
+      document.getElementById("dlModalSub").textContent = `Verifying sponsor & preparing ${app.name} (${app.version}).`;
+      btnSponsor.href = CONFIG.ADSTERRA_SECONDARY_LINK || CONFIG.ADSTERRA_DIRECT_LINK;
+
+      let left = CONFIG.COUNTDOWN_SECONDS;
+      btnFinalDl.classList.remove("ready");
+      btnFinalDl.textContent = `⏳ Please wait ${left}s...`;
+      timerRing.textContent = left + "s";
+      progressFill.style.width = "0%";
+      dlModal.classList.add("open");
+
+      countdownTimer = setInterval(() => {
+        left--;
+        const pct = Math.min(100, Math.round(((CONFIG.COUNTDOWN_SECONDS - left) / CONFIG.COUNTDOWN_SECONDS) * 100));
+        progressFill.style.width = pct + "%";
+        if (left <= 0) {
+          clearInterval(countdownTimer);
+          timerRing.textContent = "✓";
+          btnFinalDl.classList.add("ready");
+          btnFinalDl.textContent = "⬇ Proceed to Download";
+        } else {
+          timerRing.textContent = left + "s";
+          btnFinalDl.textContent = `⏳ Please wait ${left}s...`;
+        }
+      }, 1000);
+    }
+
+    btnFinalDl.addEventListener("click", () => {
+      if (!pendingApp || !btnFinalDl.classList.contains("ready")) return;
+      window.open(pendingApp.apkUrl, "_blank", "noopener");
+      dlModal.classList.remove("open");
+    });
+
+    document.getElementById("btnCloseDl").addEventListener("click", () => {
+      clearInterval(countdownTimer);
+      dlModal.classList.remove("open");
+    });
+
+    document.getElementById("btnRecheckAdblock").addEventListener("click", async () => {
+      const blocked = await checkAdBlockerOrDns();
+      if (!blocked) {
+        adblockModal.classList.remove("open");
+        if (pendingApp) startCountdownModal(pendingApp);
+      } else {
+        triggerBounce(document.querySelector("#adblockModal .modal-box"));
+      }
+    });
+
+    document.getElementById("btnCloseAdblock").addEventListener("click", () => {
+      adblockModal.classList.remove("open");
+    });
+  </script>
+</body>
+</html>
